@@ -1,0 +1,301 @@
+[
+  {
+    "kind": "route",
+    "origin": "venue",
+    "ref": "score-path-v1",
+    "data": {
+      "route": "score-in",
+      "rev": 1,
+      "host": "score.example",
+      "paths": [
+        "/score",
+        "/v1/score"
+      ],
+      "kind": "score-ingest",
+      "critical": true
+    }
+  },
+  {
+    "kind": "route",
+    "origin": "venue",
+    "ref": "visitor-path",
+    "data": {
+      "route": "result-out",
+      "rev": 1,
+      "host": "score.example",
+      "paths": [
+        "/results"
+      ],
+      "kind": "visitor",
+      "critical": false
+    }
+  },
+  {
+    "kind": "node",
+    "origin": "edge",
+    "ref": "dev-1",
+    "data": {
+      "node": "south",
+      "mode": "shadow",
+      "matcher": "exact-route-and-rule",
+      "normalize": "strict"
+    }
+  },
+  {
+    "kind": "node",
+    "origin": "edge",
+    "ref": "dev-2",
+    "data": {
+      "node": "north",
+      "mode": "shadow",
+      "matcher": "host-only",
+      "normalize": "legacy"
+    }
+  },
+  {
+    "kind": "rule",
+    "origin": "vendor",
+    "ref": "rule-a",
+    "data": {
+      "rule": "shape-11",
+      "bundle": "r7",
+      "family": "请求结构"
+    }
+  },
+  {
+    "kind": "rule",
+    "origin": "vendor",
+    "ref": "rule-b",
+    "data": {
+      "rule": "size-12",
+      "bundle": "r7",
+      "family": "消息大小"
+    }
+  },
+  {
+    "kind": "request_log",
+    "origin": "edge",
+    "ref": "h1",
+    "data": {
+      "node": "south",
+      "route": "score-in",
+      "route_rev": 1,
+      "bundle": "r7",
+      "mode": "shadow",
+      "method": "POST",
+      "host": "score.example",
+      "wire_path": "/v1/score",
+      "normalized_path": "/v1/score",
+      "labels": [
+        "legacy-score"
+      ],
+      "matches": [
+        "shape-11",
+        "size-12"
+      ],
+      "outcome": "would-block"
+    }
+  },
+  {
+    "kind": "request_log",
+    "origin": "edge",
+    "ref": "h2",
+    "data": {
+      "node": "north",
+      "route": "score-in",
+      "route_rev": 1,
+      "bundle": "r7",
+      "mode": "shadow",
+      "method": "POST",
+      "host": "score.example",
+      "wire_path": "/score",
+      "normalized_path": "/score",
+      "labels": [
+        "current-score"
+      ],
+      "matches": [],
+      "outcome": "would-allow"
+    }
+  },
+  {
+    "kind": "request_log",
+    "origin": "edge",
+    "ref": "h3",
+    "data": {
+      "node": "south",
+      "route": "result-out",
+      "route_rev": 1,
+      "bundle": "r7",
+      "mode": "shadow",
+      "method": "GET",
+      "host": "score.example",
+      "wire_path": "/results",
+      "normalized_path": "/results",
+      "labels": [
+        "visitor"
+      ],
+      "matches": [],
+      "outcome": "would-allow"
+    }
+  },
+  {
+    "kind": "exception",
+    "origin": "venue",
+    "ref": "waive-legacy",
+    "data": {
+      "route": "score-in",
+      "rule": "shape-11",
+      "until": 360,
+      "state": "active"
+    }
+  },
+  {
+    "kind": "deploy",
+    "origin": "desk",
+    "ref": "roll-s",
+    "data": {
+      "nodes": [
+        "south"
+      ],
+      "op": "enforce",
+      "bundle": "r7",
+      "route_rev": 1
+    }
+  },
+  {
+    "kind": "ack",
+    "origin": "edge",
+    "ref": "apply-s",
+    "data": {
+      "deploy": "roll-s",
+      "node": "south",
+      "bundle": "r7",
+      "route_rev": 1,
+      "reported_state": "applied",
+      "exceptions": [
+        "waive-legacy"
+      ]
+    }
+  },
+  {
+    "kind": "deploy",
+    "origin": "desk",
+    "ref": "roll-n",
+    "data": {
+      "nodes": [
+        "north"
+      ],
+      "op": "enforce",
+      "bundle": "r7",
+      "route_rev": 1
+    }
+  },
+  {
+    "kind": "ack",
+    "origin": "edge",
+    "ref": "queue-n",
+    "data": {
+      "deploy": "roll-n",
+      "node": "north",
+      "bundle": "r7",
+      "route_rev": 1,
+      "reported_state": "received",
+      "exceptions": []
+    }
+  },
+  {
+    "kind": "route",
+    "origin": "venue",
+    "ref": "score-path-v2",
+    "data": {
+      "route": "score-in",
+      "rev": 2,
+      "host": "official.example",
+      "paths": [
+        "/scores",
+        "/v1/score"
+      ],
+      "kind": "score-ingest",
+      "critical": true
+    }
+  },
+  {
+    "kind": "exception",
+    "origin": "venue",
+    "ref": "waive-end",
+    "data": {
+      "route": "score-in",
+      "rule": "shape-11",
+      "until": 212,
+      "state": "revoked"
+    }
+  },
+  {
+    "kind": "ack",
+    "origin": "edge",
+    "ref": "late-n",
+    "data": {
+      "deploy": "roll-n",
+      "node": "north",
+      "bundle": "r7",
+      "route_rev": 1,
+      "reported_state": "applied",
+      "exceptions": []
+    }
+  },
+  {
+    "kind": "request_log",
+    "origin": "edge",
+    "ref": "public-enforced",
+    "data": {
+      "node": "south",
+      "route": "result-out",
+      "route_rev": 1,
+      "bundle": "r7",
+      "mode": "enforce",
+      "method": "GET",
+      "host": "score.example",
+      "wire_path": "/results",
+      "normalized_path": "/results",
+      "labels": [
+        "visitor"
+      ],
+      "matches": [],
+      "outcome": "allowed"
+    }
+  },
+  {
+    "kind": "request_log",
+    "origin": "edge",
+    "ref": "h4",
+    "data": {
+      "node": "south",
+      "route": "score-in",
+      "route_rev": 2,
+      "bundle": "r7",
+      "mode": "shadow",
+      "method": "POST",
+      "host": "official.example",
+      "wire_path": "/scores",
+      "normalized_path": "/scores",
+      "labels": [
+        "current-score"
+      ],
+      "matches": [],
+      "outcome": "would-allow"
+    }
+  },
+  {
+    "kind": "deploy",
+    "origin": "desk",
+    "ref": "back-s",
+    "data": {
+      "nodes": [
+        "south"
+      ],
+      "op": "rollback",
+      "bundle": "r7",
+      "route_rev": 1
+    }
+  }
+]

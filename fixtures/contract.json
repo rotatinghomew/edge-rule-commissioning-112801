@@ -1,0 +1,34 @@
+{
+  "origins_by_kind": {
+    "route": [
+      "venue"
+    ],
+    "node": [
+      "edge"
+    ],
+    "rule": [
+      "vendor"
+    ],
+    "request_log": [
+      "edge"
+    ],
+    "exception": [
+      "venue"
+    ],
+    "deploy": [
+      "desk"
+    ],
+    "ack": [
+      "edge"
+    ]
+  },
+  "fields": {
+    "route": "赛事组登记的路由版次。kind 为 score-ingest、visitor 或 media。critical 标明关键业务。paths 是应用认可的路径形式，host 是该路由所在站点。",
+    "node": "边缘能力目录。mode 是现有旁路或拦截模式，matcher 为 exact-route-and-rule 或 host-only，normalize 标明本机记录的解析口径。",
+    "rule": "供应方持久规则标识及所处包版。family 为合成查验类别。",
+    "request_log": "一条已脱敏的自然业务请求观察。labels 为业务对照类型，matches 是观察到的规则标识。wire_path/normalized_path 分别是边缘收到和边缘判断的路径。mode 和 outcome 是本次实际处理类型。",
+    "exception": "批准的例外。until 是排除边界，rule 指明唯一可跳过的命中。state 为 active 或 revoked。",
+    "deploy": "值班员提交的批次变更。op 为 shadow、enforce 或 rollback。bundle 及 route_rev 是预期版本。",
+    "ack": "边缘部署回执。reported_state 为 received 或 applied。exceptions 是本节点实际启用例外的标识。"
+  }
+}
