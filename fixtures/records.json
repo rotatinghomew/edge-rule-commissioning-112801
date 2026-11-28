@@ -146,7 +146,8 @@
       "route": "score-in",
       "rule": "shape-11",
       "until": 360,
-      "state": "active"
+      "state": "active",
+      "revokes": null
     }
   },
   {
@@ -227,7 +228,8 @@
       "route": "score-in",
       "rule": "shape-11",
       "until": 212,
-      "state": "revoked"
+      "state": "revoked",
+      "revokes": "waive-legacy"
     }
   },
   {
